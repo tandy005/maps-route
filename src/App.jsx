@@ -1,6 +1,7 @@
 import { useState } from "react"
 import Header from "./components/Header"
 import Banner from "./components/Banner"
+import LocationsBar from "./components/LocationsBar"
 import Hero from "./components/Hero"
 import TourMap from "./components/TourMap"
 import LegSelector from "./components/LegSelector"
@@ -34,6 +35,7 @@ export default function App() {
     <div className="min-h-screen bg-brand-ink text-brand-cream">
       <Header />
       <Banner />
+      <LocationsBar locations={routeData.locations} />
       <Hero />
 
       <section id="rute" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -88,36 +90,6 @@ export default function App() {
 
             <div className="p-4 rounded-xl bg-brand-ink-card border border-brand-ink-line">
               <LegDetails leg={activeLeg} points={pointsById} />
-            </div>
-
-            <div className="p-4 rounded-xl bg-brand-ink-card border border-brand-ink-line">
-              <div className="text-[10px] font-semibold text-brand-cream/60 uppercase tracking-widest mb-3">
-                📍 Semua Lokasi
-              </div>
-              <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
-                {routeData.locations.map((p) => (
-                  <a
-                    key={p.id}
-                    href={p.mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`group flex items-center gap-2 p-2 rounded-lg transition-all duration-200 text-left w-full ${
-                      activePoint === p.id
-                        ? "bg-rose-500/10 border border-rose-500/40"
-                        : "bg-brand-ink border border-brand-ink-line hover:border-brand-gold/40"
-                    }`}
-                  >
-                    <span className="text-base">{p.icon}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[11px] font-semibold text-brand-cream truncate">{p.name}</div>
-                      <div className="text-[9px] text-brand-cream/40 font-mono">{p.time}</div>
-                    </div>
-                    <span className="text-[10px] text-brand-gold opacity-0 group-hover:opacity-100 transition-opacity">
-                      ↗
-                    </span>
-                  </a>
-                ))}
-              </div>
             </div>
           </div>
         </div>
