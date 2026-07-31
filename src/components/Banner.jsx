@@ -28,7 +28,7 @@ export default function Banner() {
             🛣️ 7 Leg
           </span>
           <span className="px-3 py-1.5 rounded-full bg-brand-ink-card text-brand-cream/80 border border-brand-ink-line">
-            📏 ~381 km
+            📏 ~396 km
           </span>
         </div>
       </div>
