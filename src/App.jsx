@@ -1,16 +1,21 @@
 import { useState } from "react"
 import Header from "./components/Header"
+import Banner from "./components/Banner"
 import Hero from "./components/Hero"
 import TourMap from "./components/TourMap"
 import LegSelector from "./components/LegSelector"
 import LegDetails from "./components/LegDetails"
 import TourStats from "./components/TourStats"
+import Timeline from "./components/Timeline"
 import Footer from "./components/Footer"
 import routeData from "./data/routeData"
 
 export default function App() {
   const [activeLeg, setActiveLeg] = useState(routeData.legs[0])
   const [activePoint, setActivePoint] = useState(null)
+  const [dayFilter, setDayFilter] = useState(null)
+
+  const pointsById = Object.fromEntries(routeData.locations.map((l) => [l.id, l]))
 
   const handleLegSelect = (leg, pointId) => {
     if (pointId) {
@@ -26,26 +31,27 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white">
+    <div className="min-h-screen bg-brand-ink text-brand-cream">
       <Header />
+      <Banner />
       <Hero />
 
-      <section id="rute" className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <span className="text-sm font-medium px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            🗺️ Peta Interaktif
+      <section id="rute" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="text-center mb-10">
+          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-brand-gold/10 text-brand-gold border border-brand-gold/20 tracking-widest">
+            🗺️ PETA INTERAKTIF
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold mt-4 mb-3 text-white">
-            Rute Perjalanan
+          <h2 className="text-3xl sm:text-4xl font-display font-bold mt-4 mb-3 text-brand-cream tracking-wide">
+            RUTE PERJALANAN
           </h2>
-          <p className="text-slate-400 max-w-xl mx-auto">
-            Klik rute di peta atau pilih leg di bawah untuk melihat detail perjalanan
+          <p className="text-brand-cream/60 max-w-xl mx-auto text-sm">
+            Klik pin atau rute di peta untuk fokus. Klik link "Maps" untuk buka langsung di Google Maps.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-5 gap-6">
+        <div className="grid lg:grid-cols-5 gap-5">
           <div className="lg:col-span-3">
-            <div className="h-[500px] lg:h-[600px] rounded-xl overflow-hidden border border-slate-700/50 shadow-2xl shadow-blue-900/10">
+            <div className="h-[500px] lg:h-[600px] rounded-xl overflow-hidden border-2 border-brand-gold/30 shadow-gold-glow">
               <TourMap
                 data={routeData}
                 activeLeg={activeLeg}
@@ -53,55 +59,63 @@ export default function App() {
                 onLegSelect={handleLegSelect}
               />
             </div>
-            <div className="flex flex-wrap gap-2 mt-3">
+            <div className="flex flex-wrap gap-1.5 mt-3">
               {[
-                { color: "#22c55e", label: "Leg 1: TPL → Kediri" },
-                { color: "#3b82f6", label: "Leg 2: Kediri → JLS" },
-                { color: "#f59e0b", label: "Leg 3: JLS → TPL" },
-              ].map((l, i) => (
+                "#D4A04A", "#E8C36A", "#A07A2E", "#D4A04A",
+                "#E8C36A", "#A07A2E", "#D4A04A",
+              ].map((c, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800/60 text-xs text-slate-400 border border-slate-700/50"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-ink-card text-[10px] text-brand-cream/60 border border-brand-ink-line"
                 >
-                  <span className="w-3 h-3 rounded-full" style={{ background: l.color }} />
-                  {l.label}
+                  <span className="w-2 h-2 rounded-full" style={{ background: c }} />
+                  Leg {i + 1}
                 </span>
               ))}
             </div>
           </div>
 
-          <div className="lg:col-span-2 space-y-6">
-            <LegSelector
-              legs={routeData.legs}
-              activeLeg={activeLeg}
-              onSelect={(leg) => { setActiveLeg(leg); setActivePoint(null) }}
-            />
-
-            <div className="p-5 rounded-xl bg-slate-800/40 border border-slate-700/50">
-              <LegDetails leg={activeLeg} points={routeData.points} />
+          <div className="lg:col-span-2 space-y-4">
+            <div className="p-4 rounded-xl bg-brand-ink-card border border-brand-ink-line">
+              <LegSelector
+                legs={routeData.legs}
+                activeLeg={activeLeg}
+                onSelect={(leg) => { setActiveLeg(leg); setActivePoint(null) }}
+                dayFilter={dayFilter}
+                setDayFilter={setDayFilter}
+              />
             </div>
 
-            <div className="p-5 rounded-xl bg-slate-800/40 border border-slate-700/50">
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
-                📍 Titik Penting
+            <div className="p-4 rounded-xl bg-brand-ink-card border border-brand-ink-line">
+              <LegDetails leg={activeLeg} points={pointsById} />
+            </div>
+
+            <div className="p-4 rounded-xl bg-brand-ink-card border border-brand-ink-line">
+              <div className="text-[10px] font-semibold text-brand-cream/60 uppercase tracking-widest mb-3">
+                📍 Semua Lokasi
               </div>
-              <div className="space-y-2">
-                {Object.entries(routeData.points).map(([key, p]) => (
-                  <button
-                    key={key}
-                    onClick={() => handleLegSelect(null, key)}
-                    className={`w-full flex items-center gap-3 p-3 rounded-lg transition-all duration-200 text-left ${
-                      activePoint === key
-                        ? "bg-rose-500/10 border border-rose-500/30"
-                        : "bg-slate-800/30 border border-slate-700/20 hover:border-slate-600/50"
+              <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+                {routeData.locations.map((p) => (
+                  <a
+                    key={p.id}
+                    href={p.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`group flex items-center gap-2 p-2 rounded-lg transition-all duration-200 text-left w-full ${
+                      activePoint === p.id
+                        ? "bg-rose-500/10 border border-rose-500/40"
+                        : "bg-brand-ink border border-brand-ink-line hover:border-brand-gold/40"
                     }`}
                   >
-                    <span className="text-xl">{p.icon}</span>
-                    <div>
-                      <div className="text-sm font-medium text-white">{p.name}</div>
-                      <div className="text-xs text-slate-500">{p.fullName}</div>
+                    <span className="text-base">{p.icon}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[11px] font-semibold text-brand-cream truncate">{p.name}</div>
+                      <div className="text-[9px] text-brand-cream/40 font-mono">{p.time}</div>
                     </div>
-                  </button>
+                    <span className="text-[10px] text-brand-gold opacity-0 group-hover:opacity-100 transition-opacity">
+                      ↗
+                    </span>
+                  </a>
                 ))}
               </div>
             </div>
@@ -109,66 +123,50 @@ export default function App() {
         </div>
       </section>
 
-      <section id="detail" className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <span className="text-sm font-medium px-3 py-1 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20">
-            📋 Detail Lengkap
+      <section id="jadwal" className="py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div className="text-center mb-10">
+          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-brand-gold/10 text-brand-gold border border-brand-gold/20 tracking-widest">
+            📋 JADWAL
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold mt-4 mb-3 text-white">
-            Ringkasan Perjalanan
+          <h2 className="text-3xl sm:text-4xl font-display font-bold mt-4 mb-3 text-brand-cream tracking-wide">
+            TIMELINE PERJALANAN
+          </h2>
+        </div>
+
+        <Timeline locations={routeData.locations} legs={routeData.legs} />
+      </section>
+
+      <section id="detail" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="text-center mb-10">
+          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-brand-gold/10 text-brand-gold border border-brand-gold/20 tracking-widest">
+            📋 DETAIL LENGKAP
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-display font-bold mt-4 mb-3 text-brand-cream tracking-wide">
+            RINGKASAN LEG
           </h2>
         </div>
 
         <TourStats legs={routeData.legs} />
 
-        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {routeData.legs.map((leg, i) => (
-            <div
-              key={leg.id}
-              className="p-6 rounded-xl bg-slate-800/40 border border-slate-700/50 hover:border-blue-500/20 transition-all duration-300"
-            >
-              <div className="flex items-center gap-2 mb-4">
-                <span className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold text-white"
-                  style={{ background: ["#22c55e","#3b82f6","#f59e0b"][i] }}>
-                  {i + 1}
-                </span>
-                <span className="text-sm font-semibold text-white">{leg.title}</span>
-              </div>
-              <div className="text-xs text-slate-500 mb-4">{leg.description}</div>
-
-              <div className="mb-3">
-                <div className="text-xs font-semibold text-slate-500 mb-1.5">🚩 Highlights</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {leg.highlights.map((h, j) => (
-                    <span key={j} className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 text-xs">
-                      {h}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs font-semibold text-slate-500 mb-1.5">💡 Tips</div>
-                {leg.tips.map((t, j) => (
-                  <div key={j} className="text-xs text-slate-400 leading-relaxed">• {t}</div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-12 p-6 rounded-xl bg-gradient-to-r from-blue-600/10 to-cyan-600/10 border border-blue-500/20">
+        <div className="mt-8 p-6 rounded-2xl bg-gradient-to-br from-brand-gold/10 to-brand-gold/5 border border-brand-gold/30">
           <div className="flex items-center gap-3 mb-4">
             <span className="text-2xl">⚠️</span>
-            <h3 className="text-lg font-bold text-white">Catatan Penting</h3>
+            <h3 className="text-lg font-display font-bold text-brand-gold tracking-wide">
+              CATATAN PENTING
+            </h3>
           </div>
-          <ul className="space-y-2 text-sm text-slate-400">
-            <li>• Pastikan kondisi motor prima sebelum touring</li>
-            <li>• Bawa perlengkapan darurat dan P3K</li>
-            <li>• Tetap jaga formasi konvoi sepanjang perjalanan</li>
-            <li>• Hormati pengguna jalan lain dan patuhi rambu</li>
-            <li>• Komunikasi via HT/group chat selama perjalanan</li>
-          </ul>
+          <div className="grid sm:grid-cols-2 gap-3 text-xs text-brand-cream/70">
+            <div className="space-y-1.5">
+              <p>• Pastikan kondisi motor prima sebelum touring</p>
+              <p>• Bawa SIM, STNK, dan dokumen lengkap</p>
+              <p>• Bawa jas hujan & pakaian hangat (malam)</p>
+            </div>
+            <div className="space-y-1.5">
+              <p>• Tetap jaga formasi konvoi sepanjang perjalanan</p>
+              <p>• Komunikasi via HT / group chat</p>
+              <p>• Patuhi rambu lalu lintas & istirahat cukup</p>
+            </div>
+          </div>
         </div>
       </section>
 

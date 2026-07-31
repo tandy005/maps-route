@@ -1,21 +1,24 @@
 export default function TourStats({ legs }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
       {legs.map((leg, i) => (
         <div
           key={leg.id}
-          className="group p-5 rounded-xl bg-slate-800/60 border border-slate-700/50 hover:border-blue-500/30 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/5"
+          className="group p-4 rounded-xl bg-brand-ink-card border border-brand-ink-line hover:border-brand-gold/40 transition-all duration-300 hover:shadow-gold-glow"
         >
-          <div className="flex items-center justify-between mb-3">
-            <span className="px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-400 text-xs font-semibold border border-blue-500/20">
+          <div className="flex items-center justify-between mb-2">
+            <span className="px-2 py-0.5 rounded-md bg-brand-gold/15 text-brand-gold border border-brand-gold/25 text-[10px] font-bold">
               Leg {i + 1}
             </span>
-            <span className="text-slate-600 text-xs">{leg.duration}</span>
+            <span className="text-[10px] text-brand-cream/40 font-mono">H{leg.day}</span>
           </div>
-          <div className="text-sm font-semibold text-white mb-1">
-            {leg.title.split(":")[1] || leg.title}
+          <div className="text-xs font-semibold text-brand-cream mb-1 truncate">
+            {(leg.title.split(":")[1] || leg.title).trim()}
           </div>
-          <div className="text-xs text-slate-500">{leg.distance}</div>
+          <div className="flex items-center justify-between text-[10px] text-brand-cream/50">
+            <span>{leg.distance}</span>
+            <span className="font-mono">{leg.duration}</span>
+          </div>
         </div>
       ))}
     </div>

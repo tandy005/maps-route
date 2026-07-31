@@ -6,23 +6,26 @@ function createIcon(emoji, color) {
   return L.divIcon({
     className: "custom-marker",
     html: `<div style="
-      background:${color}; width:42px; height:42px; border-radius:50%;
+      background:${color}; width:44px; height:44px; border-radius:50%;
       display:flex; align-items:center; justify-content:center;
-      font-size:20px; box-shadow:0 0 20px ${color}80, 0 4px 12px rgba(0,0,0,0.4);
-      border:3px solid white;
+      font-size:20px; box-shadow:0 0 20px ${color}80, 0 4px 12px rgba(0,0,0,0.5);
+      border:3px solid #0A0A0A;
     ">${emoji}</div>`,
-    iconSize: [42, 42],
-    iconAnchor: [21, 21],
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
     popupAnchor: [0, -24],
   })
 }
 
-const legColors = ["#22c55e", "#3b82f6", "#f59e0b"]
+const legColors = [
+  "#D4A04A", "#E8C36A", "#A07A2E", "#D4A04A",
+  "#E8C36A", "#A07A2E", "#D4A04A",
+]
 
 function FlyTo({ coords }) {
   const map = useMap()
   useEffect(() => {
-    if (coords) map.flyTo(coords, 11, { duration: 1 })
+    if (coords) map.flyTo(coords, 12, { duration: 1 })
   }, [coords, map])
   return null
 }
@@ -35,7 +38,7 @@ export default function TourMap({ data, activeLeg, onLegSelect, activePoint }) {
   }, [data])
 
   const flyTo = activePoint
-    ? data.points[activePoint]?.position
+    ? data.locations.find((l) => l.id === activePoint)?.position
     : activeLeg
     ? activeLeg.waypoints[Math.floor(activeLeg.waypoints.length / 2)]
     : null
@@ -62,7 +65,7 @@ export default function TourMap({ data, activeLeg, onLegSelect, activePoint }) {
           pathOptions={{
             color: legColors[i],
             weight: activeLeg?.id === leg.id ? 5 : 3,
-            opacity: activeLeg ? (activeLeg.id === leg.id ? 1 : 0.3) : 0.8,
+            opacity: activeLeg ? (activeLeg.id === leg.id ? 1 : 0.25) : 0.85,
             dashArray: activeLeg?.id === leg.id ? undefined : "10 6",
           }}
           eventHandlers={{
@@ -71,22 +74,36 @@ export default function TourMap({ data, activeLeg, onLegSelect, activePoint }) {
         />
       ))}
 
-      {Object.entries(data.points).map(([key, point]) => {
-        const isActive = activePoint === key
+      {data.locations.map((point) => {
+        const isActive = activePoint === point.id
         return (
           <Marker
-            key={key}
+            key={point.id}
             position={point.position}
-            icon={createIcon(point.icon, isActive ? "#f43f5e" : point.color)}
+            icon={createIcon(point.icon, isActive ? "#F43F5E" : point.color)}
             eventHandlers={{
-              click: () => onLegSelect(null, key),
+              click: () => onLegSelect(null, point.id),
             }}
           >
-            <Popup className="custom-popup">
+            <Popup className="custom-popup" maxWidth={260}>
               <div className="text-sm">
-                <div className="font-bold text-white mb-1">{point.name}</div>
-                <div className="text-slate-400 text-xs">{point.fullName}</div>
-                <div className="text-slate-500 text-xs">{point.description}</div>
+                <div className="font-bold text-brand-gold mb-0.5">{point.name}</div>
+                <div className="text-brand-cream/90 text-xs mb-1">{point.fullName}</div>
+                <div className="text-brand-cream/60 text-[11px] mb-2">{point.address}</div>
+                <div className="flex items-center gap-2 text-[11px] mb-2">
+                  <span className="px-2 py-0.5 rounded bg-brand-gold/15 text-brand-gold border border-brand-gold/30 font-mono">
+                    {point.time}
+                  </span>
+                  <span className="text-brand-cream/50">{point.duration}</span>
+                </div>
+                <a
+                  href={point.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] text-brand-gold hover:text-brand-gold-light font-medium"
+                >
+                  📍 Buka di Google Maps →
+                </a>
               </div>
             </Popup>
           </Marker>
